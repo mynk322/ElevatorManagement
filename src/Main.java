@@ -13,34 +13,52 @@ import strategy.NearestElevatorStrategy;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Main demo class for the Elevator Management System.
+ * Demonstrates the complete elevator system with multiple scenarios:
+ * - External requests (people pressing buttons on floors)
+ * - Internal requests (people selecting destinations inside elevators)
+ * - Strategy switching (NearestElevatorStrategy vs LeastBusyStrategy)
+ * - Concurrent request handling
+ */
 public class Main {
-    public static void main(String[] args) {
+    /**
+     * Main entry point for the elevator system demo.
+     * Initializes the system and runs various demonstration scenarios.
+     *
+     * @param args Command line arguments (not used)
+     * @throws InterruptedException If thread sleep is interrupted
+     */
+    public static void main(String[] args) throws InterruptedException {
         System.out.println("=== Elevator Management System Demo ===\n");
 
-        // Configuration
+        // ========== System Initialization ==========
+        // Configuration parameters
         int numberOfElevators = 4;
         int numberOfFloors = 10;
 
-        // Create elevators and controllers
+        // Create elevators and their controllers
+        // Each elevator starts at a different floor to demonstrate distribution
         List<ElevatorController> controllers = new ArrayList<>();
         for (int i = 1; i <= numberOfElevators; i++) {
             ElevatorCar car = new ElevatorCar(i);
-            car.setCurrentFloor((i - 1) * 2); // Start elevators at different floors
+            car.setCurrentFloor((i - 1) * 2); // Start elevators at different floors (0, 2, 4, 6)
             ElevatorController controller = new ElevatorController(car);
             controllers.add(controller);
         }
 
-        // Create elevator scheduler with NearestElevatorStrategy
+        // Create elevator scheduler with initial strategy (NearestElevatorStrategy)
         ElevatorSelectionStrategy strategy = new NearestElevatorStrategy();
         ElevatorScheduler scheduler = new ElevatorScheduler(controllers, strategy);
 
-        // Create external dispatcher
+        // Create external dispatcher to handle floor button requests
         ExternalDispatcher externalDispatcher = new ExternalDispatcher(scheduler);
 
-        // Create building with floors
+        // Create building with specified number of floors
         Building building = new Building(numberOfFloors, externalDispatcher);
 
         // Start elevator controller threads
+        // Each elevator runs in its own thread to process requests concurrently
         List<Thread> elevatorThreads = new ArrayList<>();
         for (ElevatorController controller : controllers) {
             Thread thread = new Thread(controller);
@@ -52,14 +70,11 @@ public class Main {
         System.out.println("System initialized with " + numberOfElevators + " elevators and " + numberOfFloors + " floors.\n");
         System.out.println("Starting elevator operations...\n");
 
-        // Give elevators time to initialize
-        try {
-            Thread.sleep(100);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
+        // Give elevator threads time to initialize
+        Thread.sleep(100);
 
-        // Demo Scenario 1: External requests (people pressing buttons on floors)
+        // ========== Scenario 1: External Requests ==========
+        // Demonstrates people pressing buttons on floors to request elevators
         System.out.println("=== Scenario 1: External Requests ===\n");
 
         // Person on floor 1 wants to go up
@@ -83,7 +98,8 @@ public class Main {
         // Wait for elevators to process requests
         Thread.sleep(2000);
 
-        // Demo Scenario 2: Internal requests (people selecting destination inside elevator)
+        // ========== Scenario 2: Internal Requests ==========
+        // Demonstrates people inside elevators selecting destination floors
         System.out.println("\n=== Scenario 2: Internal Requests ===\n");
 
         // Person inside elevator 1 wants to go to floor 7
@@ -101,13 +117,14 @@ public class Main {
         // Wait for elevators to process requests
         Thread.sleep(2000);
 
-        // Demo Scenario 3: Switch strategy and demonstrate
+        // ========== Scenario 3: Strategy Switching ==========
+        // Demonstrates runtime strategy change from NearestElevatorStrategy to LeastBusyStrategy
         System.out.println("\n=== Scenario 3: Switching to LeastBusyStrategy ===\n");
         ElevatorSelectionStrategy leastBusyStrategy = new LeastBusyStrategy();
         scheduler.setStrategy(leastBusyStrategy);
         System.out.println("Strategy changed to LeastBusyStrategy\n");
 
-        // More external requests
+        // More external requests using the new strategy
         System.out.println("Person on floor 3 presses UP button");
         Floor floor3 = building.getFloors().get(2);
         floor3.getUpButton().pressButton(3, ElevatorDirection.UP);
@@ -121,7 +138,8 @@ public class Main {
         // Wait for elevators to process requests
         Thread.sleep(2000);
 
-        // Demo Scenario 4: Multiple requests
+        // ========== Scenario 4: Multiple Concurrent Requests ==========
+        // Demonstrates handling multiple simultaneous requests
         System.out.println("\n=== Scenario 4: Multiple Concurrent Requests ===\n");
 
         System.out.println("Multiple people pressing buttons simultaneously:");

@@ -1,7 +1,10 @@
 package enums;
 
+/**
+ * Represents the possible movement directions of an elevator.
+ */
 public enum ElevatorDirection {
-    UP,
-    DOWN,
-    IDLE;
+    UP,     // Moving upward
+    DOWN,   // Moving downward
+    IDLE;   // Not moving, waiting for requests
 }

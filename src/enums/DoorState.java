@@ -1,6 +1,9 @@
 package enums;
 
+/**
+ * Represents the possible states of an elevator door.
+ */
 public enum DoorState {
-    OPEN,
-    CLOSED;
+    OPEN,    // Door is open
+    CLOSED;  // Door is closed
 }
